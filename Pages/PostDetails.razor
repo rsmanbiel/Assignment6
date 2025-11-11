@@ -1,0 +1,87 @@
+@page "/post/{Id:int}"
+@inject IPostService PostService
+@inject ICommentService CommentService
+@inject IUserService UserService
+
+<h3>Post details</h3>
+
+@if (post is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">@post.Title</h5>
+            <h6 class="card-subtitle mb-2 text-muted">by @post.Username</h6>
+            <p class="card-text">@post.Body</p>
+        </div>
+    </div>
+
+    <h5>Comments</h5>
+
+    @if (comments is null)
+    {
+        <p><em>Loading comments...</em></p>
+    }
+    else if (!comments.Any())
+    {
+        <p>No comments yet.</p>
+    }
+    else
+    {
+        <ul class="list-group">
+            @foreach (var c in comments)
+            {
+                <li class="list-group-item"> <strong>@c.Username</strong>: @c.Body</li>
+            }
+        </ul>
+    }
+
+    <hr />
+    <h6>Add a comment</h6>
+    <EditForm OnValidSubmit="HandleSubmit">
+        <InputTextArea class="form-control" @bind-value="commentBody" />
+        <br />
+        <button class="btn btn-primary">Add comment</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private PostDto? post;
+    private List<CommentDto>? comments;
+    private string commentBody = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            post = await PostService.GetSingleAsync(Id);
+            comments = await CommentService.GetForPostAsync(Id);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        try
+        {
+            // NOTE: userId hardcoded to 1 (see assignment instructions)
+            var newComment = new CreateCommentDto(Body: commentBody, UserId: 1, PostId: Id);
+            await CommentService.AddCommentAsync(newComment);
+            comments = await CommentService.GetForPostAsync(Id);
+            commentBody = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+        }
+    }
+}

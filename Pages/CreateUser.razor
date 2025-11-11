@@ -1,0 +1,37 @@
+@page "/create-user"
+@inject IUserService UserService
+@inject NavigationManager Nav
+
+<h3>Create user</h3>
+
+<EditForm OnValidSubmit="HandleSubmit">
+    <div class="mb-3">
+        <label>Username</label>
+        <InputText class="form-control" @bind-value="username" />
+    </div>
+    <div class="mb-3">
+        <label>Password</label>
+        <InputText class="form-control" @bind-value="password" type="password" />
+    </div>
+
+    <button class="btn btn-primary">Create</button>
+</EditForm>
+
+@code {
+    private string username = string.Empty;
+    private string password = string.Empty;
+
+    private async Task HandleSubmit()
+    {
+        try
+        {
+            var newUser = new CreateUserDto(Username: username, Password: password);
+            await UserService.AddUserAsync(newUser);
+            Nav.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+        }
+    }
+}

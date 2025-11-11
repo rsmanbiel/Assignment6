@@ -1,0 +1,37 @@
+@inherits LayoutComponentBase
+
+<PageTitle>ForumMini</PageTitle>
+
+<div class="container">
+    <div class="row mt-3">
+        <div class="col-3">
+            <nav class="nav flex-column">
+                <a class="nav-link" href="/">Posts</a>
+                <a class="nav-link" href="/create-post">Create post</a>
+                <a class="nav-link" href="/create-user">Add user</a>
+                <AuthorizeView>
+                    <Authorized>
+                        <a class="nav-link" href="/login" @onclick="Logout" @onclick:preventDefault>Logout</a>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a class="nav-link" href="/login">Login</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </nav>
+        </div>
+        <div class="col-9">
+            @Body
+        </div>
+    </div>
+</div>
+
+@code {
+    [Inject] private AuthenticationStateProvider AuthProvider { get; set; } = null!;
+    [Inject] private NavigationManager Nav { get; set; } = null!;
+
+    private void Logout()
+    {
+        ((ForumMini.Client.Auth.SimpleAuthProvider)AuthProvider).Logout();
+        Nav.NavigateTo("/");
+    }
+}

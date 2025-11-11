@@ -1,0 +1,39 @@
+@page "/login"
+@using ForumMini.Client.Auth
+@inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager Nav
+
+<AuthorizeView>
+    <NotAuthorized>
+        <h3>Login</h3>
+        <input @bind-value="userName" placeholder="Username" />
+        <input type="password" @bind-value="password" placeholder="Password" />
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <p style="color:red">@error</p>
+        }
+        <button @onclick="OnLogin">Log in</button>
+    </NotAuthorized>
+    <Authorized>
+        <p>Already logged in.</p>
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    string userName = "", password = "", error = "";
+
+    async Task OnLogin()
+    {
+        error = "";
+        try
+        {
+            await ((SimpleAuthProvider)AuthProvider).Login(userName, password);
+            Nav.NavigateTo("/");
+        }
+        catch (Exception e)
+        {
+            error = e.Message;
+        }
+    }
+}
+

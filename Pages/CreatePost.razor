@@ -1,0 +1,40 @@
+@page "/create-post"
+@attribute [Authorize]
+@inject IPostService PostService
+@inject IUserService UserService
+@inject NavigationManager Nav
+
+<h3>Create post</h3>
+
+<EditForm OnValidSubmit="HandleSubmit">
+    <div class="mb-3">
+        <label>Title</label>
+        <InputText class="form-control" @bind-value="title" />
+    </div>
+    <div class="mb-3">
+        <label>Body</label>
+        <InputTextArea class="form-control" @bind-value="body" />
+    </div>
+
+    <button class="btn btn-primary">Create</button>
+</EditForm>
+
+@code {
+    // NOTE: hardcode UserId = 1 per assignment instructions
+    private string title = string.Empty;
+    private string body = string.Empty;
+
+    private async Task HandleSubmit()
+    {
+        try
+        {
+            var newPost = new CreatePostDto(Title: title, Body: body, UserId: 1);
+            await PostService.AddPostAsync(newPost);
+            Nav.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+        }
+    }
+}
